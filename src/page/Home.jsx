@@ -1,5 +1,5 @@
 import React from 'react'
-import shot from '../assets/shot.jpeg'
+import shot from '../assets/store.jpg'
 import { FaPlus } from 'react-icons/fa6'
 import { FaInstagram } from 'react-icons/fa'
 
@@ -29,7 +29,7 @@ const Home = () => {
     <section className='w-full flex flex-col justify-center items-center bg-(--primary) dark:bg-(--primary) '>
       <div className='relative flex flex-col  min-h-screen w-full items-center justify-center'>
         <div className='overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300'>
-          <img src={shot} alt="front" className='w-full h-full object-cover duration-500 absolute top-0 left-0 ' />
+          <img src={shot} alt="front" className='w-full h-full hover:scale-105 object-cover duration-500 absolute top-0 left-0 ' />
         </div>
         <div className='absolute left-10 bottom-10 flex flex-col  '>
           <div className='lg:text-4xl text-2xl text-left font-bold mb-4 drop-shadow-lg'>
