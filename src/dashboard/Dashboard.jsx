@@ -1,10 +1,17 @@
 import React from 'react'
-import { Outlet, NavLink } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { FaChartBar, FaCog, FaWindows } from 'react-icons/fa'
 import { FaBox, FaCircleDollarToSlot, FaPeopleLine, FaUser, FaUserTag } from 'react-icons/fa6'
 import { RiShoppingBag2Line, RiStarLine } from 'react-icons/ri'
+import { FiMenu, FiX } from 'react-icons/fi'
 
 const Dashboard = () => {
+
+  const [clicked, setClicked] = React.useState(false)
+
+
+  const toggleSidebar = () => setClicked(prev => !prev)
+
   const linkClass = ({ isActive }) =>
     `flex items-center gap-4 p-2 rounded transition ${
       isActive
@@ -16,14 +23,16 @@ const Dashboard = () => {
     <section className='min-h-screen flex bg-gray-50'>
 
       {/* SIDEBAR */}
-      <aside className='fixed left-0 top-0 h-full w-64 bg-black text-white'>
+      <aside className='fixed lg:flex flex-col hidden left-0 top-0 h-full w-64 bg-black text-white'>
         <header className='p-6 border-b border-gray-700'>
-          <h1 className='text-2xl font-bold'>
+          <NavLink to="/" className="text-2xl font-bold">
+          <h1 className='text-2xl font-bold cursor-pointer'>
             711 Tohon
             <span className='block text-sm font-light text-yellow-100'>
               Fashion Company
             </span>
           </h1>
+          </NavLink>
         </header>
 
         <div className='p-8 space-y-10 custom-scrollbar overflow-y-auto h-[calc(100vh-8rem)]'>
@@ -120,8 +129,105 @@ const Dashboard = () => {
         </div>
       </aside>
 
+    {/* MOBILE MENU BUTTON */}
+      <button
+        onClick={toggleSidebar}
+        className={`fixed top-0 left-0 z-50 p-2 rounded-md ${clicked ? 'text-white' : 'text-black'}  lg:hidden active:bg-opacity-75 transition-colors`}
+      >
+        {clicked ? <FiX /> : <FiMenu />}
+      </button>
+
+        {/* MOBILE SIDEBAR */}
+      <aside
+        className={`fixed top-0 left-0 h-full w-64 bg-black text-white transform transition-transform lg:hidden ${
+          clicked ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div onClick={(e) => {e.stopPropagation(); setClicked(false);}} className='p-8 space-y-10 custom-scrollbar overflow-y-auto h-[calc(100vh-1rem)]'>
+          {/* Sidebar content */}
+           {/* Overview */}
+          <nav>
+            <h1 className='text-xs uppercase mb-4'>Overview</h1>
+            <ul className='space-y-2 text-sm'>
+              <li>
+                <NavLink to="/dashboard" end className={linkClass}>
+                  <FaWindows /> Dashboard
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/analytics" className={linkClass}>
+                  <FaChartBar /> Analytics
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Commerce */}
+          <nav>
+            <h1 className='text-xs uppercase mb-4'>Commerce</h1>
+            <ul className='space-y-2 text-sm'>
+              <li>
+                <NavLink to="/dashboard/orders" className={linkClass}>
+                  <RiShoppingBag2Line /> Orders
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/products" className={linkClass}>
+                  <FaBox /> Products
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/collections" className={linkClass}>
+                  <FaUserTag /> Collection
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/revenue" className={linkClass}>
+                  <FaCircleDollarToSlot /> Revenue
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Customer */}
+          <nav>
+            <h1 className='text-xs uppercase mb-4'>Customer</h1>
+            <ul className='space-y-2 text-sm'>
+              <li>
+                <NavLink to="/dashboard/customers" className={linkClass}>
+                  <FaPeopleLine /> Customers
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/loyalty" className={linkClass}>
+                  <RiStarLine /> Loyalty
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Settings */}
+          <nav>
+            <h1 className='text-xs uppercase mb-4'>Settings</h1>
+            <ul className='space-y-2 text-sm'>
+              <li>
+                <NavLink to="/dashboard/profile" className={linkClass}>
+                  <FaUser /> Profile
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/dashboard/account" className={linkClass}>
+                  <FaCog /> Account
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+
+        </div>
+      </aside>  
+
       {/* MAIN CONTENT */}
-      <main className='flex-1 ml-64 p-4 lg:p-8'>
+      <main className='flex-1 lg:ml-64 ml-4 p-4 lg:p-8'>
         <Outlet />
       </main>
 
