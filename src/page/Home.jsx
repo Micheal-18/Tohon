@@ -35,7 +35,7 @@ const Home = () => {
           <div className='lg:text-4xl text-2xl text-left font-bold mb-4 drop-shadow-lg'>
             <h1 className='lg:max-w-md max-w-60 '>Elevate Your Style Timeless Fashion, Sustainable Choices</h1>
           </div>
-          <button className='p-2 w-1/2 flex items-center justify-center bg-(--primary) dark:bg-(--primary) rounded text-(--secondary) dark:text-(--secondary)'>Shop Now</button>
+          <a href="/shop" className='p-2 w-1/2 flex items-center justify-center bg-(--primary) dark:bg-(--primary) rounded text-(--secondary) dark:text-(--secondary)'>Shop Now</a>
         </div>
       </div>
       <div className="w-full relative lg:flex hidden flex-col space-y-4 mt-10 px-4">
