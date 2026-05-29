@@ -6,10 +6,12 @@ import { FiMenu, FiX } from "react-icons/fi";
 import dropdownImage from "../assets/shot.jpeg";
 import Darkmode from "./Darkmode";
 
-const Navbar = () => {
+const Navbar = ({ currentUser, loading }) => {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  
 
 
   // Nested menus
@@ -228,7 +230,15 @@ const Navbar = () => {
               <RiShoppingBag2Line /> 0
             </button>
 
-            <a className="lg:flex hidden hover:underline" href="/register">Sign In</a>
+            {currentUser ? (
+              <a href="/dashboard" className="hover:underline">
+                <span className="capitalize">{currentUser.name?.slice(0, 2) || 'User'}</span>
+              </a>
+            ) : (
+              <a className="lg:flex hidden hover:underline" href="/register">
+                Sign In
+              </a>
+            )}
           </div>
 
         </div>

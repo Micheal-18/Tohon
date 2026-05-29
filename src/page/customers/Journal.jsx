@@ -50,7 +50,7 @@ const Journal = () => {
   ];
 
   return (
-    <section className="min-h-screen bg-(--primary) dark:bg-(--primary) text-white">
+    <section className="min-h-screen bg-(--primary) dark:bg-(--primary) pt-20">
 
       {/* HERO */}
       <div className="relative h-[60vh] flex items-center justify-center overflow-hidden">
@@ -58,7 +58,7 @@ const Journal = () => {
         <img
           src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d"
           alt="journal"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
         />
 
         <div className="relative z-10 text-center px-4">
@@ -149,7 +149,7 @@ const Journal = () => {
 
             <article
               key={article.id}
-              className="group bg-[#111111] overflow-hidden border border-gray-800 hover:border-yellow-500 duration-300"
+              className="group overflow-hidden border border-gray-800 hover:border-yellow-500 duration-300"
             >
 
               {/* IMAGE */}
@@ -221,11 +221,11 @@ const Journal = () => {
           <input
             type="email"
             placeholder="Enter your email"
-            className="flex-1 bg-[#111111] border border-gray-700 px-6 py-4 outline-none focus:border-yellow-500"
+            className="flex-1  border border-gray-700 px-6 py-4 outline-none focus:border-yellow-500"
           />
 
           <button
-            className="bg-yellow-500 text-black px-8 py-4 font-semibold hover:opacity-90 duration-300"
+            className="bg-yellow-500  px-8 py-4 font-semibold hover:opacity-90 duration-300"
           >
             Subscribe
           </button>

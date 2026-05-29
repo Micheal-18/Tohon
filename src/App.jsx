@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Home from './page/Home.jsx';
 import Layout from './layout/Layout.jsx';
@@ -17,9 +17,16 @@ import NewArrivals from './page/customers/New-arrivals.jsx';
 import Sale from './page/customers/Sale.jsx';
 import Journal from './page/customers/Journal.jsx';
 import Stores from './page/customers/Stores.jsx';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, db } from './firebase/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 const App = () => {
   const location = useLocation();
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const titles = {
@@ -40,32 +47,68 @@ const App = () => {
     document.title = titles[location.pathname] || '711 Tohon';
   }, [location.pathname]);
 
+    useEffect(() => {
+    AOS.init(
+      {
+        duration: 2000,
+        easing: "ease",
+        delay: 100,
+        offset: 100,
+      }
+    );
+    AOS.refresh();
+  }, []);
+
+  useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    setLoading(true);
+    if (user) {
+      // Get the document, but DON'T try to fix/update it here
+      const docRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        setCurrentUser({ ...user, ...docSnap.data() });
+      } else {
+        setCurrentUser(user);
+      }
+    } else {
+      setCurrentUser(null);
+    }
+    setLoading(false);
+  });
+
+  return () => unsubscribe();
+}, []);
+
   return (
 <>
     <Routes>
       <Route
         path="/"
         element={
-          <Layout>
+          <Layout currentUser={currentUser}>
             <Home />
           </Layout>
         }
       />
 
-      <Route path="/shop" element={ <Layout> <Shop /> </Layout> } />
-<Route path="/new-arrivals" element={<Layout> <NewArrivals /> </Layout>} />
-<Route path="/sale" element={<Layout> <Sale /> </Layout>} />
-<Route path="/journal" element={<Layout> <Journal /> </Layout>} />
-<Route path="/stores" element={<Layout> <Stores /> </Layout>} />
-<Route path="/cart" element={<Layout> <Cart /> </Layout>} />
-<Route path="/wishlist" element={<Layout> <Wishlist /> </Layout>} />
-<Route path="/product/:id" element={<Layout> <ProductDetails /> </Layout>} />
+      <Route path="/shop" element={ <Layout currentUser={currentUser} > <Shop /> </Layout> } />
+      <Route path="/new-arrivals" element={<Layout currentUser={currentUser} > <NewArrivals /> </Layout>} />
+      <Route path="/sale" element={<Layout currentUser={currentUser} > <Sale /> </Layout>} />
+      <Route path="/journal" element={<Layout currentUser={currentUser} > <Journal /> </Layout>} />
+      <Route path="/stores" element={<Layout currentUser={currentUser} > <Stores /> </Layout>} />
+      <Route path="/cart" element={<Layout currentUser={currentUser} > <Cart /> </Layout>} />
+      <Route path="/wishlist" element={<Layout currentUser={currentUser} > <Wishlist /> </Layout>} />
+      <Route path="/product/:id" element={<Layout currentUser={currentUser} > <ProductDetails /> </Layout>} />
+
+
       <Route path="/register" element={<Register />}   />
       <Route path="/finishSignUp"  element={<FinishSignUp />}/>
     
-      <Route path='/dashboard' element={<Dashboard />}>
-      <Route index element={<MainDashboard />} />
-      <Route path='products' element={<Products />} />
+      <Route path='/dashboard' element={<Dashboard  currentUser={currentUser} />}>
+      <Route index element={<MainDashboard currentUser={currentUser} />} />
+      <Route path='products' element={<Products currentUser={currentUser} />} />
       <Route path='products/add' element={<AddProduct />} />
       <Route path='products/edit/:id' element={<EditProduct />} />
       </Route>

@@ -44,7 +44,7 @@ const Sale = () => {
         <img
           src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246"
           alt="sale banner"
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
         />
 
         <div className="relative z-10 text-center px-4">

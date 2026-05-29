@@ -48,15 +48,15 @@ const NewArrivals = () => {
   }, []);
 
   return (
-    <section className="w-full pt-20 bg-(--primary) dark:bg-(--primary) ">
+    <section data-aos="fade-up" className="w-full pt-20 bg-(--primary) dark:bg-(--primary) ">
 
       {/* HERO */}
-      <div className="relative h-[55vh] overflow-hidden flex items-center justify-center">
+      <div data-aos="zoom-out" className="relative h-[55vh] overflow-hidden flex items-center justify-center">
 
         <img
           src="https://images.unsplash.com/photo-1496747611176-843222e1e57c"
           alt="new arrivals"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
         />
 
         <div className="relative z-10 text-center px-4">

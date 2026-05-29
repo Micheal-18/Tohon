@@ -29,14 +29,14 @@ const categoryData = [
 
 const COLORS = ["#000000", "#8884d8", "#82ca9d", "#facc15"];
 
-const MainDashboard = () => {
+const MainDashboard = ({ currentUser }) => {
   return (
     <div className="space-y-8">
 
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold text-gray-800">
-          Good morning, <span className="italic font-light">Michael</span>
+          Good morning, <span className="italic font-light">{currentUser?.name?.split(" ")[1]}</span>
         </h1>
 
         <input
