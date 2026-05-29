@@ -37,7 +37,7 @@ const Stores = () => {
         <img
           src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b"
           alt="store"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
         />
 
         <div className="relative z-10 text-center px-4">

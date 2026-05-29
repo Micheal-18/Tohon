@@ -1,16 +1,25 @@
 import React from 'react'
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate, } from 'react-router-dom'
 import { FaChartBar, FaCog, FaWindows } from 'react-icons/fa'
 import { FaBox, FaCircleDollarToSlot, FaPeopleLine, FaUser, FaUserTag } from 'react-icons/fa6'
 import { RiShoppingBag2Line, RiStarLine } from 'react-icons/ri'
-import { FiMenu, FiX } from 'react-icons/fi'
+import { FiLogOut, FiMenu, FiX } from 'react-icons/fi'
+import { auth } from '../firebase/firebase'
+import { signOut } from 'firebase/auth'
 
-const Dashboard = () => {
+const Dashboard = ({ currentUser }) => {
 
   const [clicked, setClicked] = React.useState(false)
+  const navigate = useNavigate();
+
 
 
   const toggleSidebar = () => setClicked(prev => !prev)
+    const handleLogout = async () => {
+    await signOut(auth);
+    navigate("/"); // redirect after logout
+  };
+
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-4 p-2 rounded transition ${
@@ -35,7 +44,7 @@ const Dashboard = () => {
           </NavLink>
         </header>
 
-        <div className='p-8 space-y-10 custom-scrollbar overflow-y-auto h-[calc(100vh-8rem)]'>
+        <div className='p-8 space-y-10 custom-scrollbar overflow-y-auto h-[calc(100vh-10rem)]'>
 
           {/* Overview */}
           <nav>
@@ -110,6 +119,11 @@ const Dashboard = () => {
               <li>
                 <NavLink to="/dashboard/account" className={linkClass}>
                   <FaCog /> Account
+                </NavLink>
+              </li>
+              <li>
+                <NavLink className="bg-red-500 hover:bg-red-600 text-white flex items-center gap-2 p-2 rounded transition-colors"   onClick={handleLogout}>
+                  <FiLogOut /> Logout
                 </NavLink>
               </li>
             </ul>
@@ -218,6 +232,11 @@ const Dashboard = () => {
               <li>
                 <NavLink to="/dashboard/account" className={linkClass}>
                   <FaCog /> Account
+                </NavLink>
+              </li>
+             <li>
+                <NavLink className="bg-red-500 hover:bg-red-600 text-white flex items-center gap-2 p-2 rounded transition-colors"   onClick={handleLogout}>
+                  <FiLogOut /> Logout
                 </NavLink>
               </li>
             </ul>
