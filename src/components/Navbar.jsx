@@ -98,10 +98,10 @@ const Navbar = () => {
 
                   {featuresOpen && (
                     <div className="pl-4 border-l-2 flex flex-col gap-2 text-gray-600 dark:text-gray-400">
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">New Arrivals</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Best Sellers</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Gifts Under ₦100k</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Sale</a>
+                      <a href="/new-arrivals" className="hover:bg-gray-200 p-2 rounded">New Arrivals</a>
+                      <a href="/best-sellers" className="hover:bg-gray-200 p-2 rounded">Best Sellers</a>
+                      <a href="/gifts-under-100k" className="hover:bg-gray-200 p-2 rounded">Gifts Under ₦100k</a>
+                      <a href="/sale" className="hover:bg-gray-200 p-2 rounded">Sale</a>
                     </div>
                   )}
 
@@ -115,11 +115,11 @@ const Navbar = () => {
 
                   {collectionsOpen && (
                     <div className="pl-4 border-l-2 flex flex-col gap-2 text-gray-600 dark:text-gray-400">
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Events</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Office Looks</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Selection</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Online Exclusive</a>
-                      <a href="/" className="hover:bg-gray-200 p-2 rounded">Knitwear</a>
+                      <a href="/events" className="hover:bg-gray-200 p-2 rounded">Events</a>
+                      <a href="/office-looks" className="hover:bg-gray-200 p-2 rounded">Office Looks</a>
+                      <a href="/selection" className="hover:bg-gray-200 p-2 rounded">Selection</a>
+                      <a href="/online-exclusive" className="hover:bg-gray-200 p-2 rounded">Online Exclusive</a>
+                      <a href="/knitwear" className="hover:bg-gray-200 p-2 rounded">Knitwear</a>
                     </div>
                   )}
 
@@ -127,9 +127,11 @@ const Navbar = () => {
               )}
 
               {/* OTHER MENU ITEMS */}
-              {["New Arrivals", "Sale", "Journal", "User"].map((item) => (
+              {["New Arrivals ", "Sale", "Journal", "User"].map((item) => (
                 <div key={item} className="flex justify-between">
-                  <a href="/" className="hover:underline">{item}</a>
+                  <a href={`/${item.toLowerCase().replace(' ', '-')}`} className="hover:underline">
+                    {item}
+                  </a>
                   <FaPlus />
                 </div>
               ))}
@@ -146,7 +148,7 @@ const Navbar = () => {
             {/* DESKTOP LINKS */}
             <div className="lg:flex hidden gap-4 text-sm font-semibold ">
               <div className=" group cursor-pointer">
-                <a href="/" className="hover:underline backdrop-blur-2xl">Shop</a>
+                <a href="/shop" className="hover:underline backdrop-blur-2xl">Shop</a>
 
                 {/* MEGA MENU */}
                 
@@ -157,30 +159,30 @@ const Navbar = () => {
                     <div className="grid grid-cols-3 gap-10 text-(--dropdownh1) dark:text-(--dropdownh1) font-semibold text-md ml-8 mt-4">
                       <div className="flex flex-col space-y-4">
                         <h1 className="text-gray-500 dark:text-gray-400 mb-3">Categories</h1>
-                        <a className="hover:underline" href="/">Bags</a>
-                        <a className="hover:underline" href="/">Clothing</a>
-                        <a className="hover:underline" href="/">Leather Goods</a>
-                        <a className="hover:underline" href="/">Accessories</a>
-                        <a className="hover:underline" href="/">Gifts</a>
-                        <a className="hover:underline" href="/">Shoes</a>
-                        <a className="hover:underline" href="/">Shop All</a>
+                        <a className="hover:underline" href="/bags">Bags</a>
+                        <a className="hover:underline" href="/clothing">Clothing</a>
+                        <a className="hover:underline" href="/leather-goods">Leather Goods</a>
+                        <a className="hover:underline" href="/accessories">Accessories</a>
+                        <a className="hover:underline" href="/gifts">Gifts</a>
+                        <a className="hover:underline" href="/shoes">Shoes</a>
+                        <a className="hover:underline" href="/shop-all">Shop All</a>
                       </div>
 
                       <div className="flex flex-col space-y-2">
                         <h1 className="text-gray-500 dark:text-gray-400 mb-3">Featured</h1>
-                        <a className="hover:underline" href="/">New Arrivals</a>
-                        <a className="hover:underline" href="/">Best Sellers</a>
-                        <a className="hover:underline" href="/">Gifts Under ₦100k</a>
-                        <a className="hover:underline" href="/">Sale</a>
+                        <a className="hover:underline" href="/new-arrivals">New Arrivals</a>
+                        <a className="hover:underline" href="/best-sellers">Best Sellers</a>
+                        <a className="hover:underline" href="/gifts-under-100k">Gifts Under ₦100k</a>
+                        <a className="hover:underline" href="/sale">Sale</a>
                       </div>
 
                       <div className="flex flex-col space-y-2">
                         <h1 className="text-gray-500 dark:text-gray-400 mb-3">Collections</h1>
-                        <a className="hover:underline" href="/">Party & Events</a>
-                        <a className="hover:underline" href="/">Office Looks</a>
-                        <a className="hover:underline" href="/">Online Exclusive</a>
-                        <a className="hover:underline" href="/">Knitwear</a>
-                        <a className="hover:underline" href="/">Basics</a>
+                        <a className="hover:underline" href="/party-events">Party & Events</a>
+                        <a className="hover:underline" href="/office-looks">Office Looks</a>
+                        <a className="hover:underline" href="/online-exclusive">Online Exclusive</a>
+                        <a className="hover:underline" href="/knitwear">Knitwear</a>
+                        <a className="hover:underline" href="/basics">Basics</a>
                       </div>
                     </div>
 
@@ -197,7 +199,7 @@ const Navbar = () => {
                 </div>
               </div>
 
-              <a href="/new-arrival" className="hover:underline">New Arrivals</a>
+              <a href="/new-arrivals" className="hover:underline">New Arrivals</a>
               <a href="/sale" className="hover:underline">Sale</a>
               <a href="/journal" className="hover:underline">Journal</a>
             </div>
@@ -216,7 +218,7 @@ const Navbar = () => {
                 </div>
               </div>
             )}
-            <button className="lg:flex hidden hover:underline">Stores</button>
+            <a className="lg:flex hidden hover:underline" href="/stores">Stores</a>
 
             <button className="flex items-center gap-1 cursor-pointer">
               <FaHeart /> 0
