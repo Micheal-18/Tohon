@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { db } from "../../firebase/firebase";
+import { db } from "../../../firebase/firebase";
 import {
   doc,
   getDoc,
   updateDoc
 } from "firebase/firestore";
-import { uploadImage } from "../../utils/uploadCloudinary";
+import { uploadImage } from "../../../utils/uploadCloudinary";
 
 const EditProduct = () => {
   const { id } = useParams();

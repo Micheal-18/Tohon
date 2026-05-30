@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { db } from '../../firebase/firebase'
+import { db } from '../../../firebase/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
-import { uploadImage } from '../../utils/uploadCloudinary'
+import { uploadImage } from '../../../utils/uploadCloudinary'
 
 const AddProduct = () => {
   const [form, setForm] = useState({
@@ -10,10 +10,11 @@ const AddProduct = () => {
     description: '',
     category: '',
     stock: '',
-    currencies: ''
+    currencies: '',
+    isNewArrival: false
   })
 
-  const currencies = ["₦", "$", "€"];
+  const currencies = ['₦', '$', '€']
 
   const Category = [
     'Shirt',
@@ -120,6 +121,15 @@ const AddProduct = () => {
             </option>
           ))}
         </select>
+        <label>
+          <input
+            type='checkbox'
+            checked={form.isNewArrival}
+            onChange={e => setForm({ ...form, isNewArrival: e.target.checked })}
+            className='mr-2'
+          />
+          New Arrival
+        </label>
 
         <input
           name='stock'
@@ -143,7 +153,11 @@ const AddProduct = () => {
           className='border p-2 w-full'
         />
 
-        <button disabled={loading} navigate='/products' className='bg-black text-white p-3 w-full'>
+        <button
+          disabled={loading}
+          navigate='/products'
+          className='bg-black text-white p-3 w-full'
+        >
           {loading ? 'Uploading...' : 'Add Product'}
         </button>
       </form>
