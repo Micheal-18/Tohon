@@ -36,7 +36,7 @@ const MainDashboard = ({ currentUser }) => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold text-gray-800">
-          Good morning, <span className="italic font-light">{currentUser?.name?.split(" ")[1]}</span>
+          Welcome, <span className="italic font-light">{currentUser?.name?.split(" ")[1]}</span>
         </h1>
 
         <input

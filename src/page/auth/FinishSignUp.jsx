@@ -1,11 +1,19 @@
 import React, { useEffect } from "react";
-
 import {
   isSignInWithEmailLink,
-  signInWithEmailLink,
+  signInWithEmailLink
 } from "firebase/auth";
 
-import { auth } from "../../firebase/firebase";
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "firebase/firestore";
+
+import {
+  auth,
+  db
+} from "../../firebase/firebase";
 
 import { useNavigate } from "react-router-dom";
 
@@ -26,20 +34,39 @@ const FinishSignUp = () => {
           )
         ) {
 
-          let email = window.localStorage.getItem(
-            "emailForSignIn"
-          );
+          let email =
+            localStorage.getItem(
+              "emailForSignIn"
+            );
 
           if (!email) {
+
             email = window.prompt(
               "Enter your email"
             );
+
           }
 
-          await signInWithEmailLink(
-            auth,
-            email,
-            window.location.href
+          const result =
+            await signInWithEmailLink(
+              auth,
+              email,
+              window.location.href
+            );
+
+          const user = result.user;
+
+          await setDoc(
+            doc(db, "users", user.uid),
+            {
+              uid: user.uid,
+              email: user.email,
+              provider: "email",
+              verified: true,
+              createdAt:
+                serverTimestamp(),
+            },
+            { merge: true }
           );
 
           localStorage.removeItem(
@@ -51,13 +78,15 @@ const FinishSignUp = () => {
         }
 
       } catch (error) {
+
         console.error(error);
+
       }
     };
 
     completeSignIn();
 
-  }, []);
+  }, [navigate]);
 
   return (
     <div className="h-screen flex items-center justify-center">

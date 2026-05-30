@@ -26,8 +26,8 @@ const Home = () => {
     { id: 5, img: shot, icon: FaPlus },
   ]
   return (
-    <section className='w-full flex flex-col justify-center items-center bg-(--primary) dark:bg-(--primary) '>
-      <div className='relative flex flex-col  min-h-screen w-full items-center justify-center'>
+    <section data-aos="fade-up" className='w-full flex flex-col justify-center items-center bg-(--primary) dark:bg-(--primary) '>
+      <div data-aos="zoom-out" className='relative flex flex-col  min-h-screen w-full items-center justify-center'>
         <div className='overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300'>
           <img src={shot} alt="front" className='w-full h-full hover:scale-105 object-cover duration-500 absolute top-0 left-0 ' />
         </div>
@@ -38,10 +38,10 @@ const Home = () => {
           <a href="/shop" className='p-2 w-1/2 flex items-center justify-center bg-(--primary) dark:bg-(--primary) rounded text-(--secondary) dark:text-(--secondary)'>Shop Now</a>
         </div>
       </div>
-      <div className="w-full relative lg:flex hidden flex-col space-y-4 mt-10 px-4">
+      <div data-aos="fade-up" className="w-full relative lg:flex hidden flex-col space-y-4 mt-10 px-4">
         <h1 className="text-(--dropdownh1) dark:text-(--dropdownh1)  text-md lg:text-lg">What to Wear Now</h1>
 
-        <div className="flex gap-8 lg:overflow-hidden overflow-x-auto scrollbar-hide py-2">
+        <div className="flex gap-8 lg:overflow-hidden custom-scrollbar py-2">
           {/* CARD 1 */}
           {wear.map((item) => (
             <div key={item.id} className="relative shrink-0">
@@ -56,12 +56,10 @@ const Home = () => {
             </div>
           ))}
 
-
-
         </div>
 
       </div>
-      <div className="w-full relative flex flex-col space-y-4 mt-10 px-4">
+      <div data-aos="fade-up" className="w-full relative flex flex-col space-y-4 mt-10 px-4">
         {/* HEADINGS */}
         <h1 className="text-(--dropdownh1) dark:text-(--dropdownh1)  text-md lg:text-lg">
           Elevate your lifestyle, with a more intelligent, superior wardrobe.
@@ -147,7 +145,7 @@ const Home = () => {
 
       <div className='w-full relative flex flex-col space-y-8 mt-10 py-10 px-4'>
         <h1 className="text-(--dropdownh1) dark:text-(--dropdownh1) text-center  text-md lg:text-lg">Shop Instagram</h1>
-        <div className="flex gap-8 lg:overflow-hidden overflow-x-auto scrollbar-hide py-2">
+        <div className="flex gap-8 lg:overflow-hidden custom-scrollbar py-2">
 
           {insta.map((item) => (
             <div key={item.id} className="relative shrink-0 group">

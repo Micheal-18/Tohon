@@ -6,9 +6,9 @@ import Register from './page/auth/Register.jsx';
 import Dashboard from './dashboard/dashboard.jsx';
 import MainDashboard from './dashboard/MainDashboard.jsx';
 import FinishSignUp from './page/auth/FinishSignUp.jsx';
-import Products from './page/product/Product.jsx';
-import AddProduct from './page/product/AddProduct.jsx';
-import EditProduct from './page/product/UpdateProduct.jsx';
+import Products from './dashboard/pages/product/Product.jsx';
+import AddProduct from './dashboard/pages/product/AddProduct.jsx';
+import EditProduct from './dashboard/pages/product/UpdateProduct.jsx';
 import Shop from './page/customers/Shop.jsx';
 import Cart from './page/customers/Cart.jsx';
 import Wishlist from './page/customers/Wishlist.jsx';
@@ -22,6 +22,10 @@ import 'aos/dist/aos.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from './firebase/firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import Orders from './dashboard/pages/order/order.jsx';
+import Collection from './dashboard/pages/order/collection.jsx';
+import Revenue from './dashboard/pages/order/revenue.jsx';
+import Analytics from './dashboard/pages/analytics.jsx';
 
 const App = () => {
   const location = useLocation();
@@ -108,9 +112,14 @@ const App = () => {
     
       <Route path='/dashboard' element={<Dashboard  currentUser={currentUser} />}>
       <Route index element={<MainDashboard currentUser={currentUser} />} />
+      <Route path='analytics' element={<Analytics currentUser={currentUser} />} />
       <Route path='products' element={<Products currentUser={currentUser} />} />
       <Route path='products/add' element={<AddProduct />} />
       <Route path='products/edit/:id' element={<EditProduct />} />
+      <Route path='orders' element={<Orders currentUser={currentUser}/>} />
+      <Route path='collections' element={<Collection />} />
+      <Route path='revenue' element={<Revenue />} />
+
       </Route>
       
     </Routes>
