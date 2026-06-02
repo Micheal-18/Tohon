@@ -1,159 +1,236 @@
 import React, { useEffect, useState } from "react";
-import { db } from "../../firebase/firebase";
-import {
-  collection,
-  getDocs
-} from "firebase/firestore";
 import { Link } from "react-router-dom";
 
-const Shop = () => {
-
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // FETCH PRODUCTS
-  const fetchProducts = async () => {
-    try {
-
-      const snap = await getDocs(
-        collection(db, "products")
-      );
-
-      const data = snap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-
-      setProducts(data);
-
-    } catch (error) {
-      console.error(error);
-
-    } finally {
-      setLoading(false);
-    }
-  };
+const Cart = () => {
+  const [cart, setCart] = useState([]);
 
   useEffect(() => {
-    fetchProducts();
+    const storedCart =
+      JSON.parse(localStorage.getItem("cart")) || [];
+
+    setCart(storedCart);
   }, []);
 
+  const updateCart = updatedCart => {
+    setCart(updatedCart);
+
+    localStorage.setItem(
+      "cart",
+      JSON.stringify(updatedCart)
+    );
+  };
+
+  const increaseQuantity = id => {
+    const updatedCart = cart.map(item =>
+      item.id === id
+        ? {
+            ...item,
+            quantity: item.quantity + 1
+          }
+        : item
+    );
+
+    updateCart(updatedCart);
+  };
+
+  const decreaseQuantity = id => {
+    const updatedCart = cart
+      .map(item =>
+        item.id === id
+          ? {
+              ...item,
+              quantity: item.quantity - 1
+            }
+          : item
+      )
+      .filter(item => item.quantity > 0);
+
+    updateCart(updatedCart);
+  };
+
+  const removeItem = id => {
+    const updatedCart = cart.filter(
+      item => item.id !== id
+    );
+
+    updateCart(updatedCart);
+  };
+
+  const total = cart.reduce(
+    (sum, item) =>
+      sum + item.price * item.quantity,
+    0
+  );
+
   return (
-    <section className="min-h-screen bg-(--primary) dark:bg-(--primary) px-4 md:px-10 py-10">
+    <section className="min-h-screen px-4 md:px-10 py-10 pt-30 bg-(--primary) dark:bg-(--primary)">
 
       {/* HEADER */}
       <div className="mb-10">
 
-        <p className="text-yellow-500 uppercase text-sm tracking-[4px]">
+        <p className="uppercase tracking-[4px] text-yellow-500 text-sm">
           711 Tohon
         </p>
 
         <h1 className="text-4xl md:text-6xl font-bold mt-2">
-          Shop Collection
+          Shopping Cart
         </h1>
 
-        <p className="text-gray-400 mt-4 max-w-xl">
-          Discover timeless fashion pieces crafted for modern expression.
-        </p>
-
       </div>
 
-      {/* FILTER BAR */}
-      <div className="flex flex-wrap gap-3 mb-10">
+      {/* EMPTY CART */}
+      {cart.length === 0 && (
+        <div className="text-center py-20">
 
-        <button className="border border-gray-700 px-4 py-2 hover:bg-yellow-500 hover:text-black transition">
-          All
-        </button>
+          <h2 className="text-3xl font-semibold">
+            Your cart is empty
+          </h2>
 
-        <button className="border border-gray-700 px-4 py-2 hover:bg-yellow-500 hover:text-black transition">
-          Clothing
-        </button>
-
-        <button className="border border-gray-700 px-4 py-2 hover:bg-yellow-500 hover:text-black transition">
-          Shoes
-        </button>
-
-        <button className="border border-gray-700 px-4 py-2 hover:bg-yellow-500 hover:text-black transition">
-          Accessories
-        </button>
-
-      </div>
-
-      {/* LOADING */}
-      {loading && (
-        <div className="flex justify-center py-20">
-          <div className="w-12 h-12 rounded-full border-2 border-yellow-500 border-t-transparent animate-spin"></div>
-        </div>
-      )}
-
-      {/* EMPTY */}
-      {!loading && products.length === 0 && (
-        <div className="text-center py-20 text-gray-500">
-          No products found.
-        </div>
-      )}
-
-      {/* PRODUCT GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-        {products.map((product) => (
+          <p className="text-gray-500 mt-4">
+            Browse our collection and add items.
+          </p>
 
           <Link
-            key={product.id}
-            to={`/product/${product.id}`}
-            className="group"
+            to="/shop"
+            className="inline-block mt-8 bg-yellow-500 text-black px-6 py-3 font-semibold"
           >
+            Continue Shopping
+          </Link>
 
-            {/* IMAGE */}
-            <div className="overflow-hidden bg-[#111111]">
+        </div>
+      )}
 
-              <img
-                src={product.imageURL}
-                alt={product.name}
-                className="w-full h-[420px] object-cover group-hover:scale-105 duration-500"
-              />
+      {/* CART ITEMS */}
+      {cart.length > 0 && (
+        <div className="grid lg:grid-cols-3 gap-10">
 
-            </div>
+          {/* ITEMS */}
+          <div className="lg:col-span-2 space-y-6">
 
-            {/* INFO */}
-            <div className="mt-4 space-y-1">
+            {cart.map(item => (
 
-              <h2 className="font-medium text-lg">
-                {product.name}
-              </h2>
+              <div
+                key={item.id}
+                className="flex flex-col md:flex-row gap-4 border rounded-lg p-4"
+              >
 
-              <p className="text-gray-400 text-sm">
-                {product.category}
-              </p>
+                <img
+                  src={item.imageURL}
+                  alt={item.name}
+                  className="w-full md:w-40 h-40 object-cover rounded"
+                />
 
-              <div className="flex items-center justify-between">
+                <div className="flex-1">
 
-                <p className="text-yellow-500 font-semibold">
-                  ₦{product.price}
-                </p>
+                  <h2 className="text-xl font-semibold">
+                    {item.name}
+                  </h2>
 
-                {product.stock <= 0 ? (
-                  <span className="text-red-500 text-sm">
-                    Out of stock
-                  </span>
-                ) : (
-                  <span className="text-green-500 text-sm">
-                    In stock
-                  </span>
-                )}
+                  <p className="text-gray-500">
+                    {item.category}
+                  </p>
+
+                  <p className="text-yellow-500 font-bold mt-2">
+                    {item.currency}
+                    {Number(item.price).toLocaleString()}
+                  </p>
+
+                  {/* QUANTITY */}
+                  <div className="flex items-center gap-3 mt-4">
+
+                    <button
+                      onClick={() =>
+                        decreaseQuantity(item.id)
+                      }
+                      className="w-8 h-8 border rounded"
+                    >
+                      -
+                    </button>
+
+                    <span>
+                      {item.quantity}
+                    </span>
+
+                    <button
+                      onClick={() =>
+                        increaseQuantity(item.id)
+                      }
+                      className="w-8 h-8 border rounded"
+                    >
+                      +
+                    </button>
+
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      removeItem(item.id)
+                    }
+                    className="text-red-500 mt-4"
+                  >
+                    Remove
+                  </button>
+
+                </div>
 
               </div>
 
+            ))}
+
+          </div>
+
+          {/* ORDER SUMMARY */}
+          <div className="border rounded-lg p-6 h-fit">
+
+            <h2 className="text-2xl font-bold mb-6">
+              Order Summary
+            </h2>
+
+            <div className="flex justify-between mb-4">
+
+              <span>Items</span>
+
+              <span>
+                {cart.reduce(
+                  (sum, item) =>
+                    sum + item.quantity,
+                  0
+                )}
+              </span>
+
             </div>
 
-          </Link>
+            <div className="flex justify-between text-xl font-bold border-t pt-4">
 
-        ))}
+              <span>Total</span>
 
-      </div>
+              <span>
+                ₦{total.toLocaleString()}
+              </span>
+
+            </div>
+            
+            <Link
+              to="/checkout"
+              className="w-full mt-6 bg-yellow-500 text-black py-3 font-semibold block text-center"
+            >
+              Proceed To Checkout
+            </Link>
+
+            <Link
+              to="/shop"
+              className="block text-center mt-4 border py-3"
+            >
+              Continue Shopping
+            </Link>
+
+          </div>
+
+        </div>
+      )}
 
     </section>
   );
 };
 
-export default Shop;
+export default Cart;

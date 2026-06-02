@@ -26,6 +26,7 @@ import Orders from './dashboard/pages/order/order.jsx';
 import Collection from './dashboard/pages/order/collection.jsx';
 import Revenue from './dashboard/pages/order/revenue.jsx';
 import Analytics from './dashboard/pages/analytics.jsx';
+import Checkout from './page/checkout.jsx';
 
 const App = () => {
   const location = useLocation();
@@ -105,6 +106,7 @@ const App = () => {
       <Route path="/cart" element={<Layout currentUser={currentUser} > <Cart /> </Layout>} />
       <Route path="/wishlist" element={<Layout currentUser={currentUser} > <Wishlist /> </Layout>} />
       <Route path="/product/:id" element={<Layout currentUser={currentUser} > <ProductDetails /> </Layout>} />
+      <Route path="/checkout" element={<Layout currentUser={currentUser} > <Checkout /> </Layout>} />
 
 
       <Route path="/register" element={<Register />}   />
