@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../../firebase/firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { addToCart } from "../../utils/cart";
+import { addToWishlist } from "../../utils/wishlist";
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -61,7 +63,7 @@ const ProductDetails = () => {
     );
   }
 
-  const currency = product?.currencies || "₦";
+  const currency = product?.currency || "₦";
   const hasDiscount = Number(product.compareAtPrice) > Number(product.price);
 
   return (
@@ -100,7 +102,7 @@ const ProductDetails = () => {
 
             <div className="flex flex-wrap gap-4 text-sm text-gray-400">
               <span className="px-3 py-2 border border-gray-800 rounded">
-                Stock: {product.stock ?? "—"}
+                Stock: {product.stock ?? 0}
               </span>
               <span className="px-3 py-2 border border-gray-800 rounded">
                 SKU: {product.sku || product.id}
@@ -108,18 +110,25 @@ const ProductDetails = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                to="/cart"
-                className="inline-flex items-center justify-center bg-yellow-500 text-black px-6 py-3 font-semibold hover:opacity-90 duration-300 w-full sm:w-auto"
-              >
-                Add to Cart
-              </Link>
-              <Link
-                to="/wishlist"
-                className="inline-flex items-center justify-center border border-gray-700 px-6 py-3  hover:bg-gray-800 duration-300 w-full sm:w-auto"
-              >
-                Add to Wishlist
-              </Link>
+                <button
+                  disabled={product.stock <= 0}
+                  onClick={() => {
+                    addToCart(product);
+                    alert("Added to cart");
+                  }}
+                  className="w-full mt-3 border py-3 rounded disabled:opacity-50"
+                >
+                  Add To Cart
+                </button>
+
+                <button
+                  onClick={() => {
+                    addToWishlist(product);
+                  }}
+                  className="w-full mt-3 border py-3 rounded"
+                >
+                  Add To Wishlist
+                </button>
             </div>
           </div>
 
@@ -144,13 +153,13 @@ const ProductDetails = () => {
           <div className="flex gap-4 flex-wrap">
             <Link
               to="/shop"
-              className="text-gray-400 hover:"
+              className="text-gray-400 hover:text-white transition:"
             >
               ← Continue shopping
             </Link>
             <Link
               to="/sale"
-              className="text-gray-400 hover:"
+              className="text-gray-400 hover:text-white transition:"
             >
               View sale items
             </Link>

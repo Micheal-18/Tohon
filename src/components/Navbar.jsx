@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaHeart, FaMinus, FaPlus } from "react-icons/fa6";
 import { RiSearch2Line, RiShoppingBag2Line } from "react-icons/ri";
 import Navlink from "./Navlink";
@@ -18,6 +18,19 @@ const Navbar = ({ currentUser, loading }) => {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
+
+  const [wishlist, setWishlist] = useState([]);
+  const [cart, setCart] = useState([]);
+
+  useEffect(() => {
+    const savedWishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    const savedCart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    setWishlist(savedWishlist);
+    setCart(savedCart);
+  }, []);
+
+
 
   return (
     <div className="fixed w-full z-50  ">
@@ -222,13 +235,13 @@ const Navbar = ({ currentUser, loading }) => {
             )}
             <a className="lg:flex hidden hover:underline" href="/stores">Stores</a>
 
-            <button className="flex items-center gap-1 cursor-pointer">
-              <FaHeart /> 0
-            </button>
+            <a href="/wishlist" className="flex items-center gap-1 cursor-pointer">
+              <FaHeart /> {wishlist.length}
+            </a>
 
-            <button className="flex items-center gap-1 cursor-pointer">
-              <RiShoppingBag2Line /> 0
-            </button>
+            <a href="/cart" className="flex items-center gap-1 cursor-pointer">
+              <RiShoppingBag2Line /> {cart.length}
+            </a>
 
             {currentUser ? (
               <a href="/dashboard" className="hover:underline">

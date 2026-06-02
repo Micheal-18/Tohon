@@ -1,42 +1,36 @@
 import React, { useEffect, useState } from "react";
+import { db } from "../../../firebase/firebase";
 import {
   collection,
   getDocs,
-  orderBy,
-  query,
+  doc,
   updateDoc,
-  doc
+  deleteDoc,
+  orderBy,
+  query
 } from "firebase/firestore";
 
-import { db } from "../../../firebase/firebase";
-
-const Orders = ({currentUser}) => {
-
+const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchOrders = async () => {
-
     try {
-
       const q = query(
         collection(db, "orders"),
         orderBy("createdAt", "desc")
       );
 
+      const snap = await getDocs(q);
 
-      const snapshot = await getDocs(q);
-
-      const data = snapshot.docs.map(doc => ({
+      const data = snap.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }));
 
       setOrders(data);
-
-    } catch (error) {
-      console.error(error);
-
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -46,184 +40,169 @@ const Orders = ({currentUser}) => {
     fetchOrders();
   }, []);
 
-  const updateStatus = async (
-    orderId,
-    newStatus
-  ) => {
-
+  const updateStatus = async (id, status) => {
     try {
+      const ref = doc(db, "orders", id);
 
-      await updateDoc(
-        doc(db, "orders", orderId),
-        {
-          status: newStatus
-        }
-      );
+      await updateDoc(ref, {
+        status
+      });
 
       setOrders(prev =>
         prev.map(order =>
-          order.id === orderId
-            ? {
-                ...order,
-                status: newStatus
-              }
+          order.id === id
+            ? { ...order, status }
             : order
         )
       );
-
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
     }
   };
 
-  if (loading) {
+  const deleteOrder = async (id) => {
+    const confirmDelete = window.confirm(
+      "Delete this order?"
+    );
 
+    if (!confirmDelete) return;
+
+    await deleteDoc(doc(db, "orders", id));
+
+    setOrders(prev =>
+      prev.filter(order => order.id !== id)
+    );
+  };
+
+  const totalRevenue = orders.reduce(
+    (sum, order) => sum + (order.total || 0),
+    0
+  );
+
+  if (loading) {
     return (
       <div className="flex justify-center py-20">
-        Loading...
+        Loading orders...
       </div>
     );
   }
 
   return (
-    <section>
+    <section className="p-6 space-y-6">
 
-      <div className="mb-8">
-
+      {/* HEADER */}
+      <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">
           Orders
         </h1>
 
-        <p className="text-gray-500 mt-2">
-          Manage customer purchases
+        <div className="text-lg font-semibold">
+          Revenue: ₦{totalRevenue.toLocaleString()}
+        </div>
+      </div>
+
+      {/* EMPTY */}
+      {orders.length === 0 && (
+        <p className="text-gray-500">
+          No orders yet.
         </p>
+      )}
 
-      </div>
+      {/* ORDERS */}
+      <div className="space-y-6">
 
-      <div className="bg-white rounded-xl shadow overflow-hidden">
+        {orders.map(order => (
+          <div
+            key={order.id}
+            className="border p-4 rounded-lg space-y-3"
+          >
 
-        <table className="lg:flex flex-col w-full">
+            {/* CUSTOMER */}
+            <div>
+              <h2 className="font-bold text-lg">
+                {order.customer?.name}
+              </h2>
 
-          <thead className="bg-gray-100">
+              <p className="text-gray-500 text-sm">
+                {order.customer?.phone}
+              </p>
 
-            <tr>
+              <p className="text-gray-500 text-sm">
+                {order.customer?.address}
+              </p>
+            </div>
 
-              <th className="p-4 text-left">
-                Customer
-              </th>
+            {/* ITEMS */}
+            <div className="text-sm space-y-1">
+              {order.items?.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between"
+                >
+                  <span>
+                    {item.name} × {item.quantity}
+                  </span>
 
-              <th className="p-4 text-left">
-                Total
-              </th>
+                  <span>
+                    ₦{(
+                      item.price * item.quantity
+                    ).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
 
-              <th className="p-4 text-left">
-                Payment
-              </th>
+            {/* TOTAL */}
+            <div className="font-bold">
+              Total: ₦{order.total?.toLocaleString()}
+            </div>
 
-              <th className="p-4 text-left">
-                Status
-              </th>
+            {/* STATUS */}
+            <div className="flex gap-2 items-center">
 
-              <th className="p-4 text-left">
-                Action
-              </th>
+              <span className="text-sm">
+                Status:
+              </span>
 
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {orders.map(order => (
-
-              <tr
-                key={order.id}
-                className="border-b"
+              <select
+                value={order.status}
+                onChange={(e) =>
+                  updateStatus(
+                    order.id,
+                    e.target.value
+                  )
+                }
+                className="border p-1"
               >
+                <option value="pending">
+                  Pending
+                </option>
 
-                <td className="p-4">
+                <option value="shipped">
+                  Shipped
+                </option>
 
-                  <h2 className="font-semibold">
-                    {order.customerName}
-                  </h2>
+                <option value="delivered">
+                  Delivered
+                </option>
+              </select>
 
-                  <p className="text-sm text-gray-500">
-                    {order.customerEmail}
-                  </p>
+            </div>
 
-                </td>
+            {/* ACTIONS */}
+            <button
+              onClick={() =>
+                deleteOrder(order.id)
+              }
+              className="text-red-500 text-sm"
+            >
+              Delete Order
+            </button>
 
-                <td className="p-4">
-                  ₦{order.total}
-                </td>
-
-                <td className="p-4">
-
-                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-
-                    {order.paymentStatus}
-
-                  </span>
-
-                </td>
-
-                <td className="p-4">
-
-                  <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm">
-
-                    {order.status}
-
-                  </span>
-
-                </td>
-
-                <td className="p-4">
-
-                  <select
-                    value={order.status}
-                    onChange={(e) =>
-                      updateStatus(
-                        order.id,
-                        e.target.value
-                      )
-                    }
-                    className="border p-2 rounded"
-                  >
-
-                    <option>
-                      Pending
-                    </option>
-
-                    <option>
-                      Processing
-                    </option>
-
-                    <option>
-                      Shipped
-                    </option>
-
-                    <option>
-                      Delivered
-                    </option>
-
-                    <option>
-                      Cancelled
-                    </option>
-
-                  </select>
-
-                </td>
-
-              </tr>
-
-            ))}
-
-          </tbody>
-
-        </table>
+          </div>
+        ))}
 
       </div>
-
     </section>
   );
 };

@@ -16,32 +16,40 @@ const NewArrivals = () => {
   const [loading, setLoading] = useState(true);
 
   // FETCH NEW PRODUCTS
-  const fetchProducts = async () => {
+const fetchProducts = async () => {
+  try {
+    const q = query(
+      collection(db, "products"),
+      orderBy("createdAt", "desc")
+    );
 
-    try {
+    const snap = await getDocs(q);
 
-      const q = query(
-        collection(db, "products"),
-        orderBy("createdAt", "desc"),
-        limit(12)
+    const data = snap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+
+    const recentProducts = data.filter(product => {
+      if (!product.createdAt) return false;
+
+      const createdDate = product.createdAt.toDate();
+
+      return (
+        Date.now() - createdDate.getTime() <= THIRTY_DAYS
       );
+    });
 
-      const snap = await getDocs(q);
+    setProducts(recentProducts);
 
-      const data = snap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-
-      setProducts(data);
-
-    } catch (error) {
-      console.error(error);
-
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchProducts();
@@ -70,8 +78,7 @@ const NewArrivals = () => {
           </h1>
 
           <p className="text-gray-600 mt-6 max-w-2xl mx-auto">
-            Explore the latest additions to our collection.
-            Designed for modern expression and timeless fashion.
+            Discover the newest products added to our store in the last 30 days.
           </p>
 
         </div>
@@ -119,11 +126,11 @@ const NewArrivals = () => {
         <div className="text-center py-24">
 
           <h2 className="text-3xl font-semibold">
-            No new arrivals yet
+            No products added in the last 30 days
           </h2>
 
           <p className="text-gray-500 mt-4">
-            Products will appear here once added.
+            New arrivals will appear here automatically.
           </p>
 
         </div>
@@ -144,13 +151,17 @@ const NewArrivals = () => {
             >
 
               {/* IMAGE */}
-              <div className="overflow-hidden bg-[#111111]">
+              <div className="overflow-hidden bg-[#111111]relative ">
 
                 <img
                   src={product.imageURL}
                   alt={product.name}
                   className="w-full h-[450px] object-cover group-hover:scale-105 duration-700"
                 />
+
+                  <span className="absolute top-3 left-3 bg-yellow-500 text-black text-xs font-semibold px-2 py-1 rounded">
+                    NEW
+                  </span>
 
               </div>
 
@@ -179,8 +190,14 @@ const NewArrivals = () => {
                   {product.name}
                 </h2>
 
+                <p className="text-xs text-gray-500 mt-1">
+                  Added{" "}
+                  {product.createdAt?.toDate().toLocaleDateString()}
+                </p>
+
                 <p className="text-yellow-500 text-xl font-bold mt-4">
-                  ₦{product.price}
+                  {product.currency}
+                  {Number(product.price).toLocaleString()}
                 </p>
 
               </div>
