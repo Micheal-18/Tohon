@@ -47,46 +47,45 @@ const Checkout = () => {
     );
   };
 
-  const handleCheckout = async (e) => {
-    e.preventDefault();
+const handleCheckout = async (e) => {
+  e.preventDefault();
 
-    if (cart.length === 0) {
-      alert("Cart is empty");
-      return;
-    }
+  try {
+    setLoading(true);
 
-    if (!validateForm()) {
-      alert("Please fill all fields");
-      return;
-    }
+    const response = await fetch(
+      "http://localhost:5000/api/payment/initialize",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: form.email,
+          amount: total,
+          items: cart.map(item => ({
+            id: item.id,
+            quantity: Number(item.quantity)
+          })),
+          shippingAddress: form,
+        })
+      }
+    );
 
-    try {
-      setLoading(true);
+    const data = await response.json();
 
-      const order = {
-        customer: form,
-        items: cart,
-        total,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      };
+    console.log(data);
 
-      await addDoc(collection(db, "orders"), order);
+    window.location.href =
+      data.data.authorization_url;
 
-      localStorage.removeItem("cart");
-
-      setCart([]);
-
-      alert("Order placed successfully");
-
-      navigate("/");
-    } catch (error) {
-      console.error(error);
-      alert("Checkout failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    console.error(error);
+    alert("Payment initialization failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <section className="min-h-screen px-4 md:px-10 py-10">
@@ -138,7 +137,7 @@ const Checkout = () => {
 
           <button
             disabled={loading}
-            className="w-full bg-black text-white py-3 disabled:opacity-50"
+            className="w-full bg-black cursor-pointer text-white py-3 active:scale-95 disabled:opacity-50"
           >
             {loading ? "Processing..." : "Place Order"}
           </button>

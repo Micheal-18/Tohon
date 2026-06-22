@@ -156,9 +156,9 @@ const Navbar = ({ currentUser, loading }) => {
 
           {/* LEFT SIDE LOGO + DESKTOP LINKS */}
           <div className="flex items-center gap-6">
-            <h1 className="lg:text-2xl text-xl font-bold tracking-wide font-sans">
+            <a href="/" className="lg:text-2xl text-xl font-bold tracking-wide font-sans">
               711<span className="text-yellow-500">Tohon</span>.
-            </h1>
+            </a>
 
             {/* DESKTOP LINKS */}
             <div className="lg:flex hidden gap-4 text-sm font-semibold ">
