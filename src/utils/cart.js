@@ -18,4 +18,9 @@ export const addToCart = (product) => {
   }
 
   localStorage.setItem("cart", JSON.stringify(cart));
+  try {
+    window.dispatchEvent(new CustomEvent("cartUpdated", { detail: cart }));
+  } catch (e) {
+    // ignore non-browser environments
+  }
 };

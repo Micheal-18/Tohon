@@ -26,6 +26,10 @@ import Orders from './dashboard/pages/order/order.jsx';
 import Collection from './dashboard/pages/order/collection.jsx';
 import Revenue from './dashboard/pages/order/revenue.jsx';
 import Analytics from './dashboard/pages/analytics.jsx';
+import Profile from './dashboard/pages/profile.jsx';
+import Account from './dashboard/pages/account.jsx';
+import Customer from './dashboard/customer.jsx';
+import Loyalty from './dashboard/loyalty.jsx';
 import Checkout from './page/checkout.jsx';
 import PaymentSuccess from './page/paymentSuccess.jsx';
 
@@ -123,6 +127,10 @@ const App = () => {
       <Route path='orders' element={<Orders currentUser={currentUser}/>} />
       <Route path='collections' element={<Collection />} />
       <Route path='revenue' element={<Revenue />} />
+      <Route path='profile' element={<Profile currentUser={currentUser} />} />
+      <Route path='account' element={<Account currentUser={currentUser} setCurrentUser={setCurrentUser} />} />
+      <Route path='customers' element={<Customer />} />
+      <Route path='loyalty' element={<Loyalty />} />
 
       </Route>
       

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   LineChart,
   Line,
@@ -10,26 +10,116 @@ import {
   Pie,
   Cell
 } from "recharts";
+import { db } from "../firebase/firebase";
+import { collection, getDocs } from "firebase/firestore";
 
-const revenueData = [
-  { name: "Jan", revenue: 4000 },
-  { name: "Feb", revenue: 6000 },
-  { name: "Mar", revenue: 8000 },
-  { name: "Apr", revenue: 9000 },
-  { name: "May", revenue: 11000 },
-  { name: "Jun", revenue: 13000 },
-];
-
-const categoryData = [
-  { name: "Dresses", value: 38 },
-  { name: "Tops", value: 24 },
-  { name: "Bags", value: 20 },
-  { name: "Other", value: 18 },
-];
+// chart state (computed from Firestore)
 
 const COLORS = ["#000000", "#8884d8", "#82ca9d", "#facc15"];
 
 const MainDashboard = ({ currentUser }) => {
+  const [loading, setLoading] = useState(true);
+  const [revenueData, setRevenueData] = useState([]);
+  const [categoryData, setCategoryData] = useState([]);
+  const [topProducts, setTopProducts] = useState([]);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [transactions, setTransactions] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const productsSnap = await getDocs(collection(db, "products"));
+        const ordersSnap = await getDocs(collection(db, "orders"));
+
+        const products = productsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const orders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        setTotalProducts(products.length);
+        setTotalOrders(orders.length);
+
+        const tx = orders
+          .slice()
+          .sort((a,b) => {
+            const da = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const dbt = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return dbt - da;
+          })
+          .map(o => ({
+            id: o.id,
+            productName: (products.find(p => p.id === o.productId)?.name) || o.productName || 'Product',
+            customerName: o.customerName || o.userName || o.userId || 'Customer',
+            date: o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000) : o.createdAt ? new Date(o.createdAt) : null,
+            amount: Number(o.total || o.amount || 0),
+            status: o.status || 'Processing'
+          }));
+
+        setTransactions(tx.slice(0,10));
+
+        const now = new Date();
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push(d.toLocaleString('default', { month: 'short' }));
+        }
+
+        const revenueMap = {};
+        months.forEach(m => (revenueMap[m] = 0));
+
+        let revenueTotal = 0;
+        orders.forEach(o => {
+          const dt = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000) : o.createdAt ? new Date(o.createdAt) : new Date();
+          const label = dt.toLocaleString('default', { month: 'short' });
+          const amt = Number(o.total || o.amount || 0);
+          revenueTotal += amt;
+          if (revenueMap[label] !== undefined) revenueMap[label] += amt;
+        });
+
+        const revData = months.map(m => ({ name: m, revenue: revenueMap[m] || 0 }));
+        setRevenueData(revData);
+        setTotalRevenue(revenueTotal);
+
+        const catMap = {};
+        orders.forEach(o => {
+          const prod = products.find(p => p.id === o.productId);
+          const cat = prod?.category || 'Other';
+          const qty = Number(o.quantity || 1);
+          catMap[cat] = (catMap[cat] || 0) + qty;
+        });
+
+        const catArr = Object.entries(catMap).map(([name, value]) => ({ name, value }));
+        setCategoryData(catArr.slice(0, 6));
+
+        const salesMap = {};
+        orders.forEach(o => {
+          const pid = o.productId;
+          const qty = Number(o.quantity || 1);
+          salesMap[pid] = (salesMap[pid] || 0) + qty;
+        });
+
+        const ranked = Object.entries(salesMap)
+          .map(([pid, qty]) => {
+            const p = products.find(x => x.id === pid) || {};
+            return { productId: pid, qty, name: p.name || 'Unknown', image: p.imageURL || '', price: p.price || 0 };
+          })
+          .sort((a,b)=> b.qty - a.qty)
+          .slice(0,5);
+
+        setTopProducts(ranked);
+      } catch (err) {
+        console.error('Dashboard fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const COLORS = ["#000000", "#8884d8", "#82ca9d", "#facc15", "#f97316", "#ef4444"];
+
   return (
     <div className="space-y-8">
 
@@ -49,15 +139,14 @@ const MainDashboard = ({ currentUser }) => {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { title: "TOTAL REVENUE", value: "$84,230", change: "+12.4%" },
-          { title: "TOTAL ORDERS", value: "1,847", change: "+8.1%" },
-          { title: "NEW CUSTOMERS", value: "342", change: "-3.2%" },
-          { title: "AVG. ORDER VALUE", value: "$45.60", change: "+5.7%" },
+          { title: 'TOTAL REVENUE', value: `₦${totalRevenue.toLocaleString()}` },
+          { title: 'TOTAL ORDERS', value: totalOrders },
+          { title: 'TOTAL PRODUCTS', value: totalProducts },
+          { title: 'AVG. ORDER VALUE', value: totalOrders ? `₦${Math.round(totalRevenue / totalOrders).toLocaleString()}` : '₦0' }
         ].map((card, i) => (
           <div key={i} className="bg-white p-5 rounded-xl shadow">
             <p className="text-xs text-gray-400">{card.title}</p>
             <h2 className="text-2xl font-bold">{card.value}</h2>
-            <span className="text-xs text-gray-500">{card.change}</span>
           </div>
         ))}
       </div>
@@ -102,7 +191,7 @@ const MainDashboard = ({ currentUser }) => {
             {categoryData.map((item, i) => (
               <li key={i} className="flex justify-between">
                 <span>{item.name}</span>
-                <span>{item.value}%</span>
+                <span>{item.value}</span>
               </li>
             ))}
           </ul>
@@ -134,132 +223,34 @@ const MainDashboard = ({ currentUser }) => {
 
     {/* Body */}
     <tbody className="divide-y">
+      {transactions.length === 0 ? (
+        <tr>
+          <td colSpan="6" className="px-6 py-10 text-center text-gray-500">No transactions found.</td>
+        </tr>
+      ) : (
+        transactions.map(tx => (
+          <tr key={tx.id} className="hover:bg-gray-50 transition">
+            <td className="py-4 text-gray-500">#{tx.id}</td>
 
-      {/* Row */}
-      <tr className="hover:bg-gray-50 transition">
-        <td className="py-4 text-gray-500">#4821</td>
+            <td className="flex items-center gap-3 py-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">🛍️</div>
+              <div>
+                <p className="font-medium">{tx.productName}</p>
+              </div>
+            </td>
 
-        <td className="flex items-center gap-3 py-4">
-          <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-            👗
-          </div>
-          <div>
-            <p className="font-medium">Silk Wrap Dress</p>
-            <p className="text-xs text-gray-400">Dresses</p>
-          </div>
-        </td>
+            <td>{tx.customerName}</td>
+            <td className="text-gray-500">{tx.date ? tx.date.toLocaleDateString() : '-'}</td>
+            <td className="font-medium">₦{tx.amount.toLocaleString()}</td>
 
-        <td>Emma Clarke</td>
-        <td className="text-gray-500">Mar 9, 2026</td>
-        <td className="font-medium">$128.00</td>
-
-        <td>
-          <span className="px-3 py-1 text-xs rounded-full bg-green-100 text-green-600">
-            Delivered
-          </span>
-        </td>
-      </tr>
-
-      {/* Row */}
-      <tr className="hover:bg-gray-50 transition">
-        <td className="py-4 text-gray-500">#4820</td>
-
-        <td className="flex items-center gap-3 py-4">
-          <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-            👜
-          </div>
-          <div>
-            <p className="font-medium">Leather Tote Bag</p>
-            <p className="text-xs text-gray-400">Bags</p>
-          </div>
-        </td>
-
-        <td>Isabelle Morel</td>
-        <td className="text-gray-500">Mar 9, 2026</td>
-        <td className="font-medium">$245.00</td>
-
-        <td>
-          <span className="px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-600">
-            Processing
-          </span>
-        </td>
-      </tr>
-
-      {/* Row */}
-      <tr className="hover:bg-gray-50 transition">
-        <td className="py-4 text-gray-500">#4819</td>
-
-        <td className="flex items-center gap-3 py-4">
-          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-            👠
-          </div>
-          <div>
-            <p className="font-medium">Suede Block Heels</p>
-            <p className="text-xs text-gray-400">Footwear</p>
-          </div>
-        </td>
-
-        <td>Chloe Anderson</td>
-        <td className="text-gray-500">Mar 8, 2026</td>
-        <td className="font-medium">$189.00</td>
-
-        <td>
-          <span className="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-600">
-            Shipped
-          </span>
-        </td>
-      </tr>
-
-      {/* Row */}
-      <tr className="hover:bg-gray-50 transition">
-        <td className="py-4 text-gray-500">#4818</td>
-
-        <td className="flex items-center gap-3 py-4">
-          <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-            🧥
-          </div>
-          <div>
-            <p className="font-medium">Trench Coat</p>
-            <p className="text-xs text-gray-400">Outerwear</p>
-          </div>
-        </td>
-
-        <td>Margot Dupont</td>
-        <td className="text-gray-500">Mar 8, 2026</td>
-        <td className="font-medium">$312.00</td>
-
-        <td>
-          <span className="px-3 py-1 text-xs rounded-full bg-green-100 text-green-600">
-            Delivered
-          </span>
-        </td>
-      </tr>
-
-      {/* Row */}
-      <tr className="hover:bg-gray-50 transition">
-        <td className="py-4 text-gray-500">#4817</td>
-
-        <td className="flex items-center gap-3 py-4">
-          <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
-            💍
-          </div>
-          <div>
-            <p className="font-medium">Gold Hoop Set</p>
-            <p className="text-xs text-gray-400">Accessories</p>
-          </div>
-        </td>
-
-        <td>Nina Petrov</td>
-        <td className="text-gray-500">Mar 7, 2026</td>
-        <td className="font-medium">$78.00</td>
-
-        <td>
-          <span className="px-3 py-1 text-xs rounded-full bg-red-100 text-red-500">
-            Cancelled
-          </span>
-        </td>
-      </tr>
-
+            <td>
+              <span className={`px-3 py-1 text-xs rounded-full ${tx.status === 'Delivered' ? 'bg-green-100 text-green-600' : tx.status === 'Processing' ? 'bg-yellow-100 text-yellow-600' : 'bg-gray-100 text-gray-600'}`}>
+                {tx.status}
+              </span>
+            </td>
+          </tr>
+        ))
+      )}
     </tbody>
   </table>
 </div>
@@ -270,112 +261,27 @@ const MainDashboard = ({ currentUser }) => {
       <h2 className="font-semibold mb-6">Top Products</h2>
 
       <ul className="space-y-5">
+        {topProducts.length === 0 ? (
+          <li className="text-gray-500">No top products yet.</li>
+        ) : (
+          topProducts.map((p, idx) => (
+            <li key={p.productId || idx} className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="text-gray-400 text-sm w-4">{idx + 1}</span>
+                <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">🛍️</div>
+                <div>
+                  <p className="font-medium text-sm">{p.name}</p>
+                  <p className="text-xs text-gray-400">Sold · {p.qty}</p>
+                </div>
+              </div>
 
-      {/* Item */}
-      <li className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm w-4">1</span>
-
-          <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-            👗
-          </div>
-
-          <div>
-            <p className="font-medium text-sm">Silk Wrap Dress</p>
-            <p className="text-xs text-gray-400">Dresses · 214 sold</p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <p className="font-medium text-sm">$27,392</p>
-          <p className="text-xs text-green-500">+14.2%</p>
-        </div>
-      </li>
-
-      {/* Item */}
-      <li className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm w-4">2</span>
-
-          <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-            🧥
-          </div>
-
-          <div>
-            <p className="font-medium text-sm">Trench Coat Classic</p>
-            <p className="text-xs text-gray-400">Outerwear · 88 sold</p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <p className="font-medium text-sm">$19,456</p>
-          <p className="text-xs text-green-500">+8.7%</p>
-        </div>
-      </li>
-
-      {/* Item */}
-      <li className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm w-4">3</span>
-
-          <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-            👜
-          </div>
-
-          <div>
-            <p className="font-medium text-sm">Leather Tote Bag</p>
-            <p className="text-xs text-gray-400">Bags · 79 sold</p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <p className="font-medium text-sm">$14,610</p>
-          <p className="text-xs text-green-500">+22.1%</p>
-        </div>
-      </li>
-
-      {/* Item */}
-      <li className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm w-4">4</span>
-
-          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-            👠
-          </div>
-
-          <div>
-            <p className="font-medium text-sm">Suede Block Heels</p>
-            <p className="text-xs text-gray-400">Footwear · 76 sold</p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <p className="font-medium text-sm">$11,324</p>
-          <p className="text-xs text-green-500">+5.3%</p>
-        </div>
-      </li>
-
-      {/* Item */}
-      <li className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm w-4">5</span>
-
-          <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
-            💍
-          </div>
-
-          <div>
-            <p className="font-medium text-sm">Gold Hoop Set</p>
-            <p className="text-xs text-gray-400">Accessories · 142 sold</p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <p className="font-medium text-sm">$9,204</p>
-          <p className="text-xs text-red-400">-3.1%</p>
-        </div>
-      </li>
-
+              <div className="text-right">
+                <p className="font-medium text-sm">₦{(p.price * p.qty).toLocaleString()}</p>
+                <p className="text-xs text-green-500">&nbsp;</p>
+              </div>
+            </li>
+          ))
+        )}
       </ul>
       </div>
 

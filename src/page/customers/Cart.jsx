@@ -11,6 +11,34 @@ const Cart = () => {
     setCart(storedCart);
   }, []);
 
+  // Sync cart across tabs and within same tab (custom event)
+  useEffect(() => {
+    const onStorage = e => {
+      if (!e) return;
+      if (e.key === "cart") {
+        try {
+          const newCart = JSON.parse(e.newValue) || [];
+          setCart(newCart);
+        } catch (err) {
+          setCart([]);
+        }
+      }
+    };
+
+    const onCustom = e => {
+      if (!e) return;
+      setCart(e.detail || []);
+    };
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("cartUpdated", onCustom);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("cartUpdated", onCustom);
+    };
+  }, []);
+
   const updateCart = updatedCart => {
     setCart(updatedCart);
 
@@ -18,6 +46,11 @@ const Cart = () => {
       "cart",
       JSON.stringify(updatedCart)
     );
+    try {
+      window.dispatchEvent(new CustomEvent("cartUpdated", { detail: updatedCart }));
+    } catch (e) {
+      // ignore non-browser environments
+    }
   };
 
   const increaseQuantity = id => {

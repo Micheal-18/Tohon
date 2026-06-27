@@ -17,7 +17,7 @@ const Footer = () => {
 
                         <div className="flex gap-3 text-lg">
                             <a href="https://facebook.com"><FaFacebook /></a>
-                            <a href="https://instagram.com"><FaInstagram /></a>
+                            <a href="https://www.instagram.com/711tohon/" target="_blank" rel="noreferrer"><FaInstagram /></a>
                             <a href="https://twitter.com"><RiTwitterXFill /></a>
                             <a href="https://pinterest.com"><FaPinterest /></a>
                         </div>

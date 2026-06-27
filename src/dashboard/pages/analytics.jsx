@@ -87,7 +87,7 @@ const Analytics = () => {
   }
 
   return (
-    <div data-aos="fade-up" className="p-6 space-y-10">
+    <div  className="p-6 space-y-10">
 
       <h1 className="text-3xl font-bold">Analytics Dashboard</h1>
 

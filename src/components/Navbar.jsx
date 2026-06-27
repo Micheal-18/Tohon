@@ -30,6 +30,39 @@ const Navbar = ({ currentUser, loading }) => {
     setCart(savedCart);
   }, []);
 
+  // Update cart/wishlist in real-time across tabs and same-tab events
+  useEffect(() => {
+    const onStorage = e => {
+      if (!e) return;
+      if (e.key === "cart") {
+        try {
+          setCart(JSON.parse(e.newValue) || []);
+        } catch (_) {
+          setCart([]);
+        }
+      }
+      if (e.key === "wishlist") {
+        try {
+          setWishlist(JSON.parse(e.newValue) || []);
+        } catch (_) {
+          setWishlist([]);
+        }
+      }
+    };
+
+    const onCartUpdated = e => {
+      setCart(e.detail || []);
+    };
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("cartUpdated", onCartUpdated);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("cartUpdated", onCartUpdated);
+    };
+  }, []);
+
 
 
   return (
